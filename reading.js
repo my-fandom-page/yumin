@@ -4,7 +4,7 @@
   const assetURL = document.currentScript.src;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("reading.css?v=20261114-6", assetURL);
+  css.href = new URL("reading.css?v=20261129-1", assetURL);
   document.head.append(css);
   const SETTINGS = "fandom-reader:v1:settings";
   // Retire the old local bookmarks without touching typography preferences.
@@ -23,6 +23,31 @@
     return el;
   };
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  function protectArticle(article) {
+    article.classList.add("copy-protected");
+    const isControl = target => target instanceof Element &&
+      Boolean(target.closest("a, button, input, textarea, select, iframe, [contenteditable='true']"));
+    const isEditable = target => target instanceof Element &&
+      Boolean(target.closest("input, textarea, [contenteditable='true']"));
+    for (const type of ["contextmenu", "selectstart", "dragstart"]) {
+      article.addEventListener(type, event => {
+        if (!isControl(event.target)) event.preventDefault();
+      });
+    }
+    document.addEventListener("copy", event => {
+      if (isEditable(event.target)) return;
+      const selection = window.getSelection();
+      if (!selection) return;
+      for (let index = 0; index < selection.rangeCount; index++) {
+        if (selection.getRangeAt(index).intersectsNode(article)) {
+          event.preventDefault();
+          event.clipboardData?.clearData();
+          return;
+        }
+      }
+    }, true);
+  }
 
 
   function start() {
@@ -81,6 +106,7 @@
       }
     }
     if (!article) return;
+    protectArticle(article);
 
     body.classList.add("reading-enhanced");
     const head = document.querySelector(".chapter-head, .article-head");

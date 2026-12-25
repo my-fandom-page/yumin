@@ -3,6 +3,18 @@ body[data-reader-enhanced] {
   --reading-accent: var(--green, var(--signal, currentColor));
   --reading-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+.prose.copy-protected, .prose.copy-protected * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.prose.copy-protected :is(a, button, input, textarea, select, [contenteditable]) {
+  -webkit-touch-callout: default;
+}
+.prose.copy-protected :is(input, textarea, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 .reading-enhanced .prose .reading-text {
   font-size: var(--reading-size, inherit);
   line-height: var(--reading-leading, inherit);
